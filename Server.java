@@ -46,18 +46,14 @@ public class Server {
     }
 
     /**
-     * 广播方法：把消息发送给除了发送者之外的所有客户端
+     * 广播方法：把消息发送给所有客户端（包括发送者）
      * @param text 要发送的消息
-     * @param sender 发送者（不会把消息发回给发送者自己）
      */
-    private static void broadcast(String text, ClientHandler sender) {
+    private static void broadcast(String text) {
         // 遍历所有已连接的客户端
         for (ClientHandler client : CLIENTS) {
-            // 跳过发送者自己
-            if (client != sender) {
-                // 发送消息给这个客户端
-                client.send(text);
-            }
+            // 发送消息给这个客户端
+            client.send(text);
         }
     }
 
@@ -105,16 +101,16 @@ public class Server {
                 // 第2步：发送欢迎消息给这个客户端
                 writer.println("WELCOME " + nickname);
                 
-                // 第3步：通知所有其他客户端，有新用户加入
-                broadcast(nickname + " joined the room", this);
+                // 第3步：通知所有客户端，有新用户加入
+                broadcast(nickname + " joined the room");
                 
                 // 第4步：接收客户端的消息并转发
                 String message;
                 // 持续读取客户端发送的消息
                 // readLine() 会一直阻塞，直到接收到一行数据
                 while ((message = reader.readLine()) != null) {
-                    // 把消息转发给所有其他客户端
-                    broadcast(nickname + ": " + message, this);
+                    // 把消息转发给所有客户端（包括发送者）
+                    broadcast(nickname + ": " + message);
                 }
             } catch (IOException e) {
                 System.err.println("Client error: " + e.getMessage());
@@ -140,9 +136,9 @@ public class Server {
             // 从客户端列表中移除这个客户端
             CLIENTS.remove(this);
             
-            // 通知其他客户端，该用户离开了
+            // 通知所有客户端，该用户离开了
             if (nickname != null) {
-                broadcast(nickname + " left the room", this);
+                broadcast(nickname + " left the room");
             }
             
             // 关闭 Socket 连接

@@ -87,7 +87,8 @@ public class GUIClient extends JFrame {
                         final String message = line;
                         if (message.startsWith("SUBMITNICK")) {
                             writer.println(nickname);
-                        } else {
+                        } else if (!message.startsWith(nickname + ": ")) {
+                            // 过滤掉自己发送的消息（避免重复显示）
                             SwingUtilities.invokeLater(() -> messageArea.append(message + "\n"));
                         }
                     }
@@ -106,6 +107,8 @@ public class GUIClient extends JFrame {
         String message = inputField.getText().trim();
         if (!message.isEmpty()) {
             writer.println(message);
+            // 在本地立即显示自己发送的消息
+            messageArea.append(nickname + ": " + message + "\n");
             inputField.setText("");
         }
     }
