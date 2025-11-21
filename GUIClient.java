@@ -65,6 +65,14 @@ public class GUIClient extends JFrame {
     }
 
     private void connectToServer(String host, int port) {
+        // 获取服务器地址
+        String serverAddress = JOptionPane.showInputDialog(this,
+            "请输入服务器地址 (例如: 192.168.1.100):", host);
+        if (serverAddress == null || serverAddress.trim().isEmpty()) {
+            serverAddress = host;
+        }
+        host = serverAddress.trim();
+
         // 获取昵称
         nickname = JOptionPane.showInputDialog(this, "请输入昵称:", "Guest");
         if (nickname == null || nickname.trim().isEmpty()) {
